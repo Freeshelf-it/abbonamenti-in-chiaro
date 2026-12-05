@@ -555,5 +555,7 @@ window.addEventListener("storage", (e) => { if (e.key === CHIAVE) { dati = caric
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 disegna();
 </script>
+<!-- Contatore anonimo di FreeShelf: solo visite e utilizzi, niente cookie né dati personali (vedi https://freeshelf-it.github.io/conta.js) -->
+<script src="/conta.js" data-app="abbonamenti-in-chiaro" defer></script>
 </body>
 </html>
