@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abbonamenti in Chiaro – Quanto spendi davvero ogni anno</title>
+<meta name="description" content="Segna i tuoi abbonamenti e scopri quanto spendi ogni mese e ogni anno, quali rinnovi arrivano e quanto puoi risparmiare. Gratis, senza registrazione, i dati restano sul tuo telefono.">
+<meta name="theme-color" content="#1e7a52">
+<meta property="og:title" content="Abbonamenti in Chiaro – Quanto spendi davvero ogni anno">
+<meta property="og:description" content="Totale al mese e all'anno, rinnovi in arrivo, prove gratuite in scadenza, promemoria sul calendario. Gratis e senza registrazione.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://freeshelf-it.github.io/abbonamenti-in-chiaro/">
+<meta property="og:image" content="https://freeshelf-it.github.io/abbonamenti-in-chiaro/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abbonamenti in Chiaro: lo scontrino dei tuoi abbonamenti">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --inchiostro: #18211d;
+  --tenue: #5c6862;
+  --fondo: #eef1ec;
+  --carta: #ffffff;
+  --bordo: #d8ded8;
+  --verde: #1e7a52;
+  --verde-scuro: #155c3d;
+  --verde-chiaro: #dff0e6;
+  --ambra: #b8730b;
+  --ambra-chiaro: #fbefd8;
+  --rosso: #b8432f;
+  --rosso-chiaro: #f8e3de;
+  --raggio: 14px;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cifre: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--ui); color: var(--inchiostro); background: var(--fondo); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #f2b84b; outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Testata */
+.testata { display: flex; align-items: center; gap: 12px; padding: 14px 20px; max-width: 1180px; margin: 0 auto; }
+.marchio { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.marchio svg { width: 34px; height: 34px; flex: none; }
+.marchio b { font-size: 1.12rem; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.marchio small { color: var(--tenue); font-size: .76rem; }
+.testata .spazio { flex: 1; }
+.bottone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 650; cursor: pointer; background: var(--verde); color: #fff; white-space: nowrap; text-decoration: none; }
+.bottone:hover { background: var(--verde-scuro); }
+.bottone.chiaro { background: var(--carta); color: var(--inchiostro); box-shadow: inset 0 0 0 1.5px var(--bordo); }
+.bottone.chiaro:hover { box-shadow: inset 0 0 0 1.5px var(--inchiostro); }
+.bottone.piccolo { padding: 7px 12px; font-size: .88rem; border-radius: 10px; }
+.bottone.pericolo { background: var(--rosso); }
+.link { background: none; border: 0; padding: 0; color: var(--verde); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: .9rem; }
+
+/* Griglia principale */
+.pagina { max-width: 1180px; margin: 0 auto; padding: 4px 20px 120px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+.colonna { display: grid; gap: 18px; }
+
+/* Lo scontrino: l'elemento che si ricorda */
+.scontrino { background: var(--carta); padding: 24px 24px 30px; position: relative; filter: drop-shadow(0 10px 24px rgba(24, 33, 29, .12)); }
+.scontrino::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 12px;
+  background: linear-gradient(-45deg, transparent 8px, var(--carta) 0) 0 0 / 16px 12px repeat-x, linear-gradient(45deg, transparent 8px, var(--carta) 0) 0 0 / 16px 12px repeat-x; }
+.scontrino h1 { font-size: .95rem; margin: 0; color: var(--tenue); font-weight: 600; }
+.totale-mese { font-family: var(--cifre); font-size: 3.4rem; font-weight: 750; letter-spacing: -.03em; line-height: 1; margin: 8px 0 4px; }
+.totale-mese span { font-size: 1.2rem; font-weight: 600; color: var(--tenue); letter-spacing: 0; }
+.totale-anno { font-size: 1.05rem; color: var(--tenue); }
+.totale-anno b { color: var(--inchiostro); }
+.righe { border-top: 2px dashed var(--bordo); margin-top: 18px; padding-top: 14px; display: grid; gap: 8px; font-size: .95rem; }
+.righe div { display: flex; justify-content: space-between; gap: 12px; }
+.righe .taglio { color: var(--rosso); font-weight: 650; }
+.dieci-anni { margin-top: 16px; background: var(--fondo); border-radius: 10px; padding: 11px 13px; font-size: .9rem; color: #33403a; }
+
+.riquadro { background: var(--carta); border-radius: var(--raggio); padding: 18px; border: 1px solid var(--bordo); }
+.riquadro h2 { font-size: 1rem; margin: 0 0 12px; }
+.vuoto-piccolo { color: var(--tenue); font-size: .92rem; margin: 0; }
+
+.avviso { border-radius: var(--raggio); padding: 14px 16px; background: var(--ambra-chiaro); color: #5a3a04; border: 1px solid #efd3a0; font-size: .94rem; }
+.avviso b { display: block; margin-bottom: 2px; }
+
+/* Prossimi rinnovi */
+.prossimi { display: grid; gap: 4px; }
+.prossimo { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 8px 4px; border-radius: 10px; }
+.giorno { text-align: center; line-height: 1.05; background: var(--fondo); border-radius: 10px; padding: 6px 0; }
+.giorno b { display: block; font-size: 1.15rem; }
+.giorno small { font-size: .7rem; color: var(--tenue); }
+.prossimo .quando { font-size: .82rem; color: var(--tenue); }
+.prossimo .costo { font-weight: 650; }
+
+/* Categorie */
+.categorie { display: grid; gap: 10px; }
+.categoria-riga { display: grid; gap: 4px; font-size: .9rem; }
+.categoria-riga .testo { display: flex; justify-content: space-between; }
+.barra { height: 8px; background: var(--fondo); border-radius: 99px; overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--verde); border-radius: 99px; }
+
+/* Elenco */
+.elenco-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.elenco-testa h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+.filtri { display: flex; gap: 6px; flex-wrap: wrap; }
+.filtro { border: 1.5px solid var(--bordo); background: var(--carta); border-radius: 999px; padding: 6px 13px; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.filtro[aria-pressed="true"] { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }
+select.ordina { width: auto; border: 1.5px solid var(--bordo); background: var(--carta); border-radius: 10px; padding: 6px 10px; font-size: .88rem; }
+.elenco { display: grid; gap: 10px; }
+.abbonamento { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 14px 16px; cursor: pointer; text-align: left; width: 100%; }
+.abbonamento:hover { border-color: #aab5ad; }
+.iniziale { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.15rem; }
+.abbonamento .nome { font-weight: 700; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.abbonamento .dettaglio { font-size: .85rem; color: var(--tenue); margin-top: 2px; }
+.abbonamento .prezzo { text-align: right; }
+.abbonamento .prezzo b { font-size: 1.1rem; display: block; }
+.abbonamento .prezzo small { color: var(--tenue); font-size: .8rem; }
+.etichetta { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.et-prova { background: var(--ambra-chiaro); color: #7a4d05; }
+.et-disdire { background: var(--rosso-chiaro); color: var(--rosso); }
+.et-pochi { background: #eef0f3; color: #4d5560; }
+
+.benvenuto { background: var(--carta); border-radius: 18px; border: 1px solid var(--bordo); padding: 28px; }
+.benvenuto h2 { font-size: 1.5rem; margin: 0 0 8px; letter-spacing: -.01em; }
+.benvenuto p { margin: 0 0 16px; color: var(--tenue); max-width: 46ch; }
+.veloci { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+.veloce { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--bordo); background: var(--carta); border-radius: 999px; padding: 5px 13px 5px 5px; cursor: pointer; font-size: .9rem; font-weight: 600; }
+.veloce:hover { border-color: var(--inchiostro); }
+.veloce i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-style: normal; font-size: .78rem; font-weight: 800; }
+
+.strumenti { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; }
+.privacy { font-size: .84rem; color: var(--tenue); margin-top: 12px; }
+
+/* Pulsante fisso Aggiungi (telefono) */
+.aggiungi-fisso { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 20; box-shadow: 0 10px 24px rgba(21, 92, 61, .35); padding: 14px 26px; border-radius: 999px; font-size: 1.02rem; }
+
+/* Finestra di modifica */
+dialog { border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100% - 20px)); max-height: calc(100dvh - 24px); background: var(--carta); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(24, 33, 29, .5); }
+.modulo { padding: 22px; display: grid; gap: 14px; }
+.modulo-testa { display: flex; align-items: center; justify-content: space-between; }
+.modulo-testa h3 { margin: 0; font-size: 1.25rem; }
+.chiudi { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--fondo); cursor: pointer; font-size: 1.2rem; }
+div.campo { display: grid; gap: 7px; font-size: .86rem; font-weight: 650; color: #34403a; }
+label.campo { display: grid; gap: 5px; font-size: .86rem; font-weight: 650; color: #34403a; }
+label.campo .aiuto { font-weight: 400; color: var(--tenue); }
+input[type="text"], input[type="date"], input[type="url"], select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--bordo); border-radius: 10px; background: #fff; font-size: 1rem; font-weight: 400; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(30, 122, 82, .15); }
+.riga { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.prezzo-input { position: relative; }
+.prezzo-input input { padding-left: 30px; font-weight: 650; }
+.prezzo-input::before { content: "€"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--tenue); font-weight: 600; }
+.scelte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.scelte input { position: absolute; opacity: 0; pointer-events: none; }
+.scelte label { border: 1.5px solid var(--bordo); border-radius: 10px; padding: 9px 6px; text-align: center; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.scelte input:checked + label { border-color: var(--verde); background: var(--verde-chiaro); color: var(--verde-scuro); }
+.scelte input:focus-visible + label { outline: 3px solid #f2b84b; }
+.modulo-azioni { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px; }
+.modulo-azioni .destra { display: flex; gap: 8px; }
+.nascosto { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--inchiostro); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .92rem; z-index: 50; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.visibile { opacity: 1; }
+
+@media (max-width: 920px) {
+  .pagina { grid-template-columns: 1fr; padding: 4px 14px 120px; }
+  .totale-mese { font-size: 3rem; }
+  .testata .bottone { display: none; }
+  .riga { grid-template-columns: 1fr; }
+  .riga.sempre { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 920px) {
+  body.vuoto #destra { order: -1; }
+  body.vuoto #sinistra .riquadro { display: none; }
+  body.vuoto .aggiungi-fisso { display: none; }
+}
+@media (min-width: 921px) { .aggiungi-fisso { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <a class="marchio" href="https://freeshelf-it.github.io" title="Torna a FreeShelf">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M7 3h20v28l-3.3-2.2L20.3 31 17 28.8 13.7 31l-3.4-2.2L7 31z" fill="#1e7a52"/><rect x="11" y="9" width="12" height="2.2" rx="1.1" fill="#fff"/><rect x="11" y="14" width="8" height="2" rx="1" fill="#fff" opacity=".7"/><rect x="11" y="19" width="12" height="2" rx="1" fill="#fff" opacity=".7"/></svg>
+    <span><b>Abbonamenti in Chiaro</b><small>di FreeShelf</small></span>
+  </a>
+  <span class="spazio"></span>
+  <button class="bottone" type="button" data-azione="nuovo">+ Aggiungi abbonamento</button>
+</header>
+
+<main class="pagina">
+  <div class="colonna" id="sinistra"></div>
+  <div class="colonna" id="destra"></div>
+</main>
+
+<button class="bottone aggiungi-fisso" type="button" data-azione="nuovo">+ Aggiungi abbonamento</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file-importa" accept="application/json,.json" hidden>
+
+<dialog id="finestra" aria-labelledby="titolo-finestra">
+  <form class="modulo" id="modulo" method="dialog">
+    <div class="modulo-testa"><h3 id="titolo-finestra">Nuovo abbonamento</h3><button class="chiudi" type="button" data-azione="chiudi" aria-label="Chiudi">×</button></div>
+    <div id="suggerimenti"></div>
+    <label class="campo">Nome<input type="text" name="nome" required placeholder="Es. Netflix, palestra, iCloud" autocomplete="off"></label>
+    <div class="riga sempre">
+      <label class="campo">Prezzo<span class="prezzo-input"><input type="text" name="prezzo" inputmode="decimal" placeholder="0,00" required></span></label>
+      <label class="campo">Ogni<select name="periodo">
+        <option value="mese">mese</option><option value="anno">anno</option><option value="settimana">settimana</option>
+        <option value="trimestre">3 mesi</option><option value="semestre">6 mesi</option></select></label>
+    </div>
+    <div class="riga sempre">
+      <label class="campo">Prossimo pagamento<input type="date" name="rinnovo" required></label>
+      <label class="campo">Categoria<select name="categoria"></select></label>
+    </div>
+    <div class="campo"><span>Stato</span>
+      <div class="scelte">
+        <input type="radio" name="stato" id="st-attivo" value="attivo" checked><label for="st-attivo">Attivo</label>
+        <input type="radio" name="stato" id="st-prova" value="prova"><label for="st-prova">Prova gratuita</label>
+        <input type="radio" name="stato" id="st-disdire" value="disdire"><label for="st-disdire">Da disdire</label>
+      </div>
+    </div>
+    <label class="campo nascosto" id="campo-fine-prova">La prova gratuita finisce il<input type="date" name="fineProva"></label>
+    <div class="campo"><span>Quanto lo usi davvero?</span>
+      <div class="scelte">
+        <input type="radio" name="uso" id="uso-spesso" value="spesso" checked><label for="uso-spesso">Spesso</label>
+        <input type="radio" name="uso" id="uso-volte" value="a-volte"><label for="uso-volte">A volte</label>
+        <input type="radio" name="uso" id="uso-mai" value="quasi-mai"><label for="uso-mai">Quasi mai</label>
+      </div>
+    </div>
+    <div class="riga">
+      <label class="campo">Pagato con <span class="aiuto">facoltativo</span><input type="text" name="pagamento" placeholder="Es. carta Visa, PayPal"></label>
+      <label class="campo">Link per disdire <span class="aiuto">facoltativo</span><input type="url" name="disdetta" placeholder="https://…"></label>
+    </div>
+    <label class="campo">Note <span class="aiuto">facoltativo</span><textarea name="note" rows="2" placeholder="Es. condiviso con mia sorella"></textarea></label>
+    <div class="modulo-azioni">
+      <button class="link" type="button" data-azione="elimina" id="bottone-elimina" style="color:var(--rosso)">Elimina</button>
+      <div class="destra"><button class="bottone chiaro" type="button" data-azione="chiudi">Annulla</button><button class="bottone" type="submit">Salva</button></div>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const CHIAVE = "abbonamenti-in-chiaro.v1";
+const CATEGORIE = ["Film e serie TV", "Musica e podcast", "Sport in TV", "Videogiochi", "Spazio cloud", "Software e app", "Telefono e internet", "Palestra e sport", "Giornali e riviste", "Consegne e spesa", "Altro"];
+const VELOCI = [
+  ["Netflix", "Film e serie TV"], ["Disney+", "Film e serie TV"], ["Prime Video", "Film e serie TV"], ["NOW", "Film e serie TV"],
+  ["DAZN", "Sport in TV"], ["Spotify", "Musica e podcast"], ["YouTube Premium", "Musica e podcast"], ["Apple Music", "Musica e podcast"],
+  ["iCloud+", "Spazio cloud"], ["Google One", "Spazio cloud"], ["Microsoft 365", "Software e app"], ["Game Pass", "Videogiochi"],
+  ["PlayStation Plus", "Videogiochi"], ["Palestra", "Palestra e sport"], ["Telefono", "Telefono e internet"], ["Internet casa", "Telefono e internet"]
+];
+const PERIODI = { mese: { mesi: 1, nome: "mese" }, anno: { mesi: 12, nome: "anno" }, trimestre: { mesi: 3, nome: "3 mesi" }, semestre: { mesi: 6, nome: "6 mesi" }, settimana: { giorni: 7, nome: "settimana" } };
+const TINTE = ["#1e7a52", "#2f5bd3", "#8a2f45", "#b8730b", "#1f6f78", "#6b4fa0", "#a8483c", "#3b4048", "#4d7a1e", "#c2410c"];
+
+let dati = carica();
+let filtro = "tutti", ordine = "rinnovo", inModifica = null;
+
+/* ---------- Salvataggio ---------- */
+function carica() {
+  try { const t = localStorage.getItem(CHIAVE); if (t) { const d = JSON.parse(t); if (Array.isArray(d.abbonamenti)) return d; } } catch (e) {}
+  return { versione: 1, abbonamenti: [] };
+}
+function salva() {
+  try { localStorage.setItem(CHIAVE, JSON.stringify(dati)); }
+  catch (e) { avvisa("Non riesco a salvare nel browser: usa \"Salva una copia\"."); }
+}
+
+/* ---------- Utilità ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const euro = (n, dec = 2) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: dec, maximumFractionDigits: dec });
+const euroTondo = (n) => euro(n, n >= 100 ? 0 : 2);
+function tinta(nome) { let h = 0; for (const c of String(nome)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TINTE[h % TINTE.length]; }
+function iniziali(nome) { const p = String(nome).trim().split(/\s+/); return ((p[0] || "?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
+function numero(t) { const n = parseFloat(String(t).replace(/\s/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isFinite(n) ? Math.max(0, n) : NaN; }
+function oggi() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function daISO(s) { const [y, m, g] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, g || 1); }
+function aISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function aggiungiMesi(d, n) {
+  const g = d.getDate(); const r = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const ultimo = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(g, ultimo)); return r;
+}
+function avanza(d, periodo) { const p = PERIODI[periodo]; return p.giorni ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + p.giorni) : aggiungiMesi(d, p.mesi); }
+/* Prossimo pagamento a partire da oggi: se la data salvata è passata, si va avanti di un periodo alla volta */
+function prossimoPagamento(a) {
+  let d = daISO(a.rinnovo); const o = oggi(); let giri = 0;
+  while (d < o && giri < 1000) { d = avanza(d, a.periodo); giri++; }
+  return d;
+}
+function alMese(a) {
+  const p = PERIODI[a.periodo];
+  return p.giorni ? a.prezzo * 52 / 12 : a.prezzo / p.mesi;
+}
+function giorniA(d) { return Math.round((d - oggi()) / 86400000); }
+function quando(d) {
+  const g = giorniA(d);
+  if (g === 0) return "oggi"; if (g === 1) return "domani";
+  if (g < 7) return `tra ${g} giorni`;
+  return d.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+}
+const contano = (a) => a.stato !== "prova";   // le prove gratuite non costano finché non finiscono
+
+/* ---------- Disegno ---------- */
+function disegna() {
+  const lista = dati.abbonamenti;
+  document.body.classList.toggle("vuoto", !lista.length);
+  const attivi = lista.filter(contano);
+  const mese = attivi.reduce((t, a) => t + alMese(a), 0);
+  const taglio = attivi.filter((a) => a.uso === "quasi-mai" || a.stato === "disdire");
+  const taglioAnno = taglio.reduce((t, a) => t + alMese(a) * 12, 0);
+  const prove = lista.filter((a) => a.stato === "prova");
+
+  // Colonna sinistra: scontrino, avvisi, prossimi, categorie
+  const proveVicine = prove.filter((a) => a.fineProva && giorniA(daISO(a.fineProva)) >= 0 && giorniA(daISO(a.fineProva)) <= 7);
+  const avvisi = proveVicine.map((a) => `<div class="avviso"><b>La prova di ${esc(a.nome)} finisce ${quando(daISO(a.fineProva))}</b>Se non ti serve, disdici prima: dopo inizierai a pagare ${euro(a.prezzo)} ogni ${PERIODI[a.periodo].nome}.${a.disdetta ? ` <a href="${esc(a.disdetta)}" target="_blank" rel="noopener">Vai alla disdetta</a>` : ""}</div>`).join("");
+
+  const eventi = [];
+  for (const a of lista) {
+    if (a.stato === "prova" && a.fineProva) eventi.push({ a, d: daISO(a.fineProva), prova: true });
+    else if (a.stato !== "prova") eventi.push({ a, d: prossimoPagamento(a) });
+  }
+  const vicini = eventi.filter((e) => giorniA(e.d) >= 0 && giorniA(e.d) <= 30).sort((x, y) => x.d - y.d);
+  const prossimiHtml = vicini.length ? `<div class="prossimi">${vicini.map((e) => `
+      <div class="prossimo"><div class="giorno"><b class="num">${e.d.getDate()}</b><small>${e.d.toLocaleDateString("it-IT", { month: "short" })}</small></div>
+        <div><b>${esc(e.a.nome)}</b><div class="quando">${e.prova ? "fine prova gratuita, " : ""}${quando(e.d)}</div></div>
+        <div class="costo num">${e.prova ? "0 €" : euro(e.a.prezzo)}</div></div>`).join("")}</div>
+      <p class="vuoto-piccolo" style="margin-top:8px">Totale nei prossimi 30 giorni: <b class="num">${euro(vicini.filter((e) => !e.prova).reduce((t, e) => t + e.a.prezzo, 0))}</b></p>`
+    : `<p class="vuoto-piccolo">Nessun pagamento nei prossimi 30 giorni.</p>`;
+
+  const perCat = {};
+  for (const a of attivi) perCat[a.categoria] = (perCat[a.categoria] || 0) + alMese(a);
+  const cat = Object.entries(perCat).sort((x, y) => y[1] - x[1]);
+  const massimo = cat.length ? cat[0][1] : 1;
+  const catHtml = cat.length ? `<div class="categorie">${cat.map(([c, v]) => `
+      <div class="categoria-riga"><div class="testo"><span>${esc(c)}</span><b class="num">${euro(v)}/mese</b></div><div class="barra"><i style="width:${Math.max(4, v / massimo * 100)}%"></i></div></div>`).join("")}</div>`
+    : `<p class="vuoto-piccolo">Le categorie appariranno quando aggiungi un abbonamento.</p>`;
+
+  $("#sinistra").innerHTML = `
+    <section class="scontrino" aria-label="Riepilogo della spesa">
+      <h1>I tuoi abbonamenti ti costano</h1>
+      <div class="totale-mese num">${euro(mese)} <span>al mese</span></div>
+      <div class="totale-anno">cioè <b class="num">${euroTondo(mese * 12)}</b> all'anno</div>
+      <div class="righe">
+        <div><span>Abbonamenti attivi</span><b class="num">${attivi.length}</b></div>
+        <div><span>Prove gratuite in corso</span><b class="num">${prove.length}</b></div>
+        <div class="taglio"><span>Da tagliare (usati quasi mai o da disdire)</span><b class="num">${euroTondo(taglioAnno)}/anno</b></div>
+      </div>
+      ${mese > 0 ? `<div class="dieci-anni">Con questa spesa, in 10 anni paghi <b class="num">${euroTondo(mese * 120)}</b>.${taglioAnno > 0 ? ` Tagliando il superfluo risparmi <b class="num">${euroTondo(taglioAnno * 10)}</b>.` : ""}</div>` : ""}
+    </section>
+    ${avvisi}
+    <section class="riquadro"><h2>In arrivo nei prossimi 30 giorni</h2>${prossimiHtml}</section>
+    <section class="riquadro"><h2>Dove vanno i tuoi soldi</h2>${catHtml}</section>`;
+
+  // Colonna destra: elenco o benvenuto
+  const strumenti = `
+    <div class="strumenti">
+      <button class="link" type="button" data-azione="calendario">Aggiungi i promemoria al calendario</button>
+      <button class="link" type="button" data-azione="esporta">Salva una copia</button>
+      <button class="link" type="button" data-azione="importa">Apri una copia</button>
+      ${lista.length ? `<button class="link" type="button" data-azione="cancella-tutto" style="color:var(--rosso)">Cancella tutto</button>` : `<button class="link" type="button" data-azione="esempio">Prova con un esempio</button>`}
+    </div>
+    <p class="privacy">I dati restano su questo dispositivo: non li riceviamo e non li vediamo. Nessun account, nessuna pubblicità.</p>`;
+
+  if (!lista.length) {
+    $("#destra").innerHTML = `
+      <section class="benvenuto">
+        <h2>Quanto spendi davvero in abbonamenti?</h2>
+        <p>Segna quelli che paghi: vedrai il totale al mese e all'anno, i prossimi rinnovi e quanto puoi risparmiare. Ci vogliono due minuti.</p>
+        <b style="font-size:.92rem">Inizia da uno di questi</b>
+        <div class="veloci">${VELOCI.map(([n, c]) => `<button class="veloce" type="button" data-azione="veloce" data-nome="${esc(n)}" data-cat="${esc(c)}"><i style="background:${tinta(n)}">${esc(iniziali(n))}</i>${esc(n)}</button>`).join("")}</div>
+        <button class="bottone" type="button" data-azione="nuovo">+ Aggiungi un altro abbonamento</button>
+        ${strumenti}
+      </section>`;
+    return;
+  }
+
+  let visibili = lista.slice();
+  if (filtro === "attivi") visibili = visibili.filter((a) => a.stato === "attivo");
+  if (filtro === "prove") visibili = visibili.filter((a) => a.stato === "prova");
+  if (filtro === "tagliare") visibili = visibili.filter((a) => a.stato === "disdire" || a.uso === "quasi-mai");
+  if (ordine === "rinnovo") visibili.sort((x, y) => prossimoPagamento(x) - prossimoPagamento(y));
+  if (ordine === "costo") visibili.sort((x, y) => alMese(y) - alMese(x));
+  if (ordine === "nome") visibili.sort((x, y) => x.nome.localeCompare(y.nome, "it"));
+
+  const righe = visibili.map((a) => {
+    const etichette = [
+      a.stato === "prova" ? `<span class="etichetta et-prova">Prova gratuita</span>` : "",
+      a.stato === "disdire" ? `<span class="etichetta et-disdire">Da disdire</span>` : "",
+      a.uso === "quasi-mai" && a.stato !== "disdire" ? `<span class="etichetta et-pochi">Usato quasi mai</span>` : ""
+    ].join("");
+    const dett = a.stato === "prova" && a.fineProva ? `prova fino al ${daISO(a.fineProva).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : `prossimo pagamento ${quando(prossimoPagamento(a))}`;
+    const altro = a.periodo === "mese" ? `${euroTondo(a.prezzo * 12)}/anno` : `${euro(alMese(a))}/mese`;
+    return `<button class="abbonamento" type="button" data-azione="modifica" data-id="${a.id}">
+      <span class="iniziale" style="background:${tinta(a.nome)}">${esc(iniziali(a.nome))}</span>
+      <span><span class="nome">${esc(a.nome)} ${etichette}</span><span class="dettaglio" style="display:block">${esc(a.categoria)}, ${dett}</span></span>
+      <span class="prezzo num"><b>${euro(a.prezzo)}</b><small>ogni ${PERIODI[a.periodo].nome}<br>${altro}</small></span>
+    </button>`;
+  }).join("");
+
+  const filtri = [["tutti", "Tutti"], ["attivi", "Attivi"], ["prove", "Prove gratuite"], ["tagliare", "Da tagliare"]];
+  $("#destra").innerHTML = `
+    <section>
+      <div class="elenco-testa"><h2>I tuoi abbonamenti</h2>
+        <select class="ordina" aria-label="Ordina" data-azione="ordina">
+          <option value="rinnovo" ${ordine === "rinnovo" ? "selected" : ""}>Prossimo pagamento</option>
+          <option value="costo" ${ordine === "costo" ? "selected" : ""}>Più costosi</option>
+          <option value="nome" ${ordine === "nome" ? "selected" : ""}>Nome</option>
+        </select></div>
+      <div class="filtri" style="margin-bottom:12px">${filtri.map(([v, t]) => `<button class="filtro" type="button" data-azione="filtro" data-v="${v}" aria-pressed="${filtro === v}">${t}</button>`).join("")}</div>
+      <div class="elenco">${righe || `<p class="vuoto-piccolo">Nessun abbonamento in questo filtro.</p>`}</div>
+      ${strumenti}
+    </section>`;
+}
+
+/* ---------- Modulo ---------- */
+const modulo = $("#modulo"), finestra = $("#finestra");
+modulo.categoria.innerHTML = CATEGORIE.map((c) => `<option>${esc(c)}</option>`).join("");
+
+function apriModulo(a, preset) {
+  inModifica = a ? a.id : null;
+  modulo.reset();
+  $("#titolo-finestra").textContent = a ? "Modifica abbonamento" : "Nuovo abbonamento";
+  $("#bottone-elimina").classList.toggle("nascosto", !a);
+  const v = a || { nome: preset?.nome || "", prezzo: "", periodo: "mese", rinnovo: aISO(aggiungiMesi(oggi(), 1)), categoria: preset?.categoria || "Altro", stato: "attivo", fineProva: "", uso: "spesso", pagamento: "", disdetta: "", note: "" };
+  modulo.nome.value = v.nome;
+  modulo.prezzo.value = v.prezzo === "" ? "" : String(v.prezzo).replace(".", ",");
+  modulo.periodo.value = v.periodo; modulo.rinnovo.value = v.rinnovo; modulo.categoria.value = v.categoria;
+  modulo.querySelector(`[name=stato][value="${v.stato}"]`).checked = true;
+  modulo.querySelector(`[name=uso][value="${v.uso}"]`).checked = true;
+  modulo.fineProva.value = v.fineProva || ""; modulo.pagamento.value = v.pagamento || ""; modulo.disdetta.value = v.disdetta || ""; modulo.note.value = v.note || "";
+  $("#suggerimenti").innerHTML = "";
+  aggiornaProva();
+  finestra.showModal();
+  (preset || a ? modulo.prezzo : modulo.nome).focus();
+}
+function aggiornaProva() {
+  const prova = modulo.querySelector("[name=stato]:checked").value === "prova";
+  $("#campo-fine-prova").classList.toggle("nascosto", !prova);
+  modulo.fineProva.required = prova;
+}
+modulo.addEventListener("change", (e) => { if (e.target.name === "stato") aggiornaProva(); });
+modulo.nome.addEventListener("input", () => {
+  // Suggerisce la categoria dai nomi comuni
+  const t = modulo.nome.value.trim().toLowerCase();
+  const trovato = VELOCI.find(([n]) => n.toLowerCase() === t);
+  if (trovato) modulo.categoria.value = trovato[1];
+});
+modulo.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const prezzo = numero(modulo.prezzo.value);
+  if (!modulo.nome.value.trim()) { modulo.nome.focus(); return; }
+  if (isNaN(prezzo)) { modulo.prezzo.setCustomValidity("Scrivi un prezzo, ad esempio 9,99"); modulo.prezzo.reportValidity(); modulo.prezzo.setCustomValidity(""); return; }
+  const a = {
+    id: inModifica || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+    nome: modulo.nome.value.trim(), prezzo, periodo: modulo.periodo.value, rinnovo: modulo.rinnovo.value || aISO(oggi()),
+    categoria: modulo.categoria.value, stato: modulo.querySelector("[name=stato]:checked").value, fineProva: modulo.fineProva.value,
+    uso: modulo.querySelector("[name=uso]:checked").value, pagamento: modulo.pagamento.value.trim(), disdetta: modulo.disdetta.value.trim(), note: modulo.note.value.trim()
+  };
+  const i = dati.abbonamenti.findIndex((x) => x.id === a.id);
+  if (i >= 0) dati.abbonamenti[i] = a; else dati.abbonamenti.push(a);
+  salva(); finestra.close(); disegna();
+  avvisa(i >= 0 ? "Modifiche salvate" : `${a.nome} aggiunto`);
+});
+
+/* ---------- Azioni ---------- */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-azione]");
+  if (!b || b.tagName === "SELECT") return;
+  const az = b.dataset.azione;
+  if (az === "nuovo") apriModulo(null);
+  else if (az === "veloce") apriModulo(null, { nome: b.dataset.nome, categoria: b.dataset.cat });
+  else if (az === "modifica") apriModulo(dati.abbonamenti.find((a) => a.id === b.dataset.id));
+  else if (az === "chiudi") finestra.close();
+  else if (az === "elimina") {
+    const a = dati.abbonamenti.find((x) => x.id === inModifica);
+    if (a && confirm(`Eliminare ${a.nome} dall'elenco?`)) { dati.abbonamenti = dati.abbonamenti.filter((x) => x.id !== inModifica); salva(); finestra.close(); disegna(); avvisa("Eliminato"); }
+  }
+  else if (az === "filtro") { filtro = b.dataset.v; disegna(); }
+  else if (az === "calendario") calendario();
+  else if (az === "esporta") esporta();
+  else if (az === "importa") $("#file-importa").click();
+  else if (az === "esempio") { dati = esempio(); salva(); disegna(); avvisa("Esempio caricato: modificalo o cancellalo quando vuoi"); }
+  else if (az === "cancella-tutto") { if (confirm("Cancellare tutti gli abbonamenti da questo dispositivo?")) { dati = { versione: 1, abbonamenti: [] }; salva(); disegna(); } }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.dataset.azione === "ordina") { ordine = e.target.value; disegna(); }
+  if (e.target.id === "file-importa" && e.target.files[0]) {
+    e.target.files[0].text().then((t) => {
+      const d = JSON.parse(t);
+      if (!Array.isArray(d.abbonamenti)) throw new Error();
+      dati = d; salva(); disegna(); avvisa("Copia aperta");
+    }).catch(() => alert("Questo file non è una copia di Abbonamenti in Chiaro."));
+    e.target.value = "";
+  }
+});
+
+let timerAvviso;
+function avvisa(t) { const el = $("#toast"); el.textContent = t; el.classList.add("visibile"); clearTimeout(timerAvviso); timerAvviso = setTimeout(() => el.classList.remove("visibile"), 2400); }
+
+function scarica(nome, contenuto, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenuto], { type: tipo })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function esporta() { scarica(`abbonamenti-${aISO(oggi())}.json`, JSON.stringify(dati, null, 2), "application/json"); avvisa("Copia scaricata"); }
+
+/* Promemoria: un file .ics che il calendario del telefono o del computer sa aprire */
+function calendario() {
+  const lista = dati.abbonamenti;
+  if (!lista.length) { avvisa("Aggiungi prima un abbonamento"); return; }
+  const piega = (r) => { const out = []; while (r.length > 74) { out.push(r.slice(0, 74)); r = " " + r.slice(74); } out.push(r); return out.join("\r\n"); };
+  const testo = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const data = (d) => aISO(d).replace(/-/g, "");
+  const ora = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const righe = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FreeShelf//Abbonamenti in Chiaro//IT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Abbonamenti"];
+  for (const a of lista) {
+    if (a.stato === "prova" && a.fineProva) {
+      const d = daISO(a.fineProva), dopo = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      righe.push("BEGIN:VEVENT", `UID:prova-${a.id}@abbonamenti-in-chiaro`, `DTSTAMP:${ora}`, `DTSTART;VALUE=DATE:${data(d)}`, `DTEND;VALUE=DATE:${data(dopo)}`,
+        `SUMMARY:${testo(`Finisce la prova di ${a.nome}: disdici se non ti serve`)}`,
+        `DESCRIPTION:${testo(`Dopo la prova costa ${euro(a.prezzo)} ogni ${PERIODI[a.periodo].nome}.${a.disdetta ? " Disdetta: " + a.disdetta : ""}`)}`,
+        "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${testo("Prova gratuita in scadenza: " + a.nome)}`, "TRIGGER:-P2D", "END:VALARM", "END:VEVENT");
+    } else if (a.stato !== "prova") {
+      const d = prossimoPagamento(a), dopo = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      const p = PERIODI[a.periodo];
+      const regola = p.giorni ? "FREQ=WEEKLY" : (p.mesi === 12 ? "FREQ=YEARLY" : `FREQ=MONTHLY;INTERVAL=${p.mesi}`);
+      righe.push("BEGIN:VEVENT", `UID:rinnovo-${a.id}@abbonamenti-in-chiaro`, `DTSTAMP:${ora}`, `DTSTART;VALUE=DATE:${data(d)}`, `DTEND;VALUE=DATE:${data(dopo)}`,
+        `RRULE:${regola}`, `SUMMARY:${testo(`${a.stato === "disdire" ? "Da disdire! " : ""}Rinnovo ${a.nome}: ${euro(a.prezzo)}`)}`,
+        `DESCRIPTION:${testo(`Abbonamento ${a.nome}, ${euro(a.prezzo)} ogni ${p.nome}.${a.disdetta ? " Disdetta: " + a.disdetta : ""}`)}`,
+        "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${testo("Rinnovo in arrivo: " + a.nome)}`, "TRIGGER:-P3D", "END:VALARM", "END:VEVENT");
+    }
+  }
+  righe.push("END:VCALENDAR");
+  scarica("promemoria-abbonamenti.ics", righe.map(piega).join("\r\n") + "\r\n", "text/calendar");
+  avvisa("File scaricato: aprilo per aggiungere i promemoria al calendario");
+}
+
+function esempio() {
+  const o = oggi(), tra = (g) => aISO(new Date(o.getFullYear(), o.getMonth(), o.getDate() + g));
+  const a = (nome, prezzo, periodo, g, categoria, extra = {}) => Object.assign({ id: nome.toLowerCase().replace(/\W/g, ""), nome, prezzo, periodo, rinnovo: tra(g), categoria, stato: "attivo", fineProva: "", uso: "spesso", pagamento: "", disdetta: "", note: "" }, extra);
+  return { versione: 1, abbonamenti: [
+    a("Netflix", 13.99, "mese", 4, "Film e serie TV"),
+    a("Spotify", 11.99, "mese", 11, "Musica e podcast"),
+    a("DAZN", 34.99, "mese", 19, "Sport in TV", { uso: "quasi-mai" }),
+    a("iCloud+", 2.99, "mese", 23, "Spazio cloud"),
+    a("Palestra", 39, "mese", 2, "Palestra e sport", { uso: "a-volte" }),
+    a("Telefono", 9.99, "mese", 14, "Telefono e internet"),
+    a("Microsoft 365", 99, "anno", 160, "Software e app", { stato: "disdire" }),
+    a("Disney+", 9.99, "mese", 6, "Film e serie TV", { stato: "prova", fineProva: tra(5) })
+  ] };
+}
+
+window.addEventListener("storage", (e) => { if (e.key === CHIAVE) { dati = carica(); disegna(); } });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+disegna();
+</script>
+</body>
+</html>
